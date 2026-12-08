@@ -1,0 +1,31 @@
+@model List<ExamResult>
+@{ ViewData["Title"] = "Exams & Results"; }
+<div class="d-flex justify-content-end mb-3">
+    <a asp-action="Create" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Add Exam Result</a>
+</div>
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light"><tr><th>Student</th><th>Exam Name</th><th>Subject</th><th>Marks</th><th>Grade</th><th>Date</th><th class="text-end">Action</th></tr></thead>
+            <tbody>
+                @foreach (var e in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@e.Student?.FullName <small class="text-muted">(@e.Student?.RollNumber)</small></td>
+                        <td>@e.ExamName</td>
+                        <td>@e.Subject</td>
+                        <td><strong>@e.MarksObtained</strong> / @e.TotalMarks (@e.Percentage%)</td>
+                        <td><span class="badge @(e.Percentage >= 80 ? "bg-success" : (e.Percentage >= 50 ? "bg-primary" : "bg-danger"))">@e.Grade</span></td>
+                        <td>@e.ExamDate.ToString("dd MMM yyyy")</td>
+                        <td class="text-end">
+                            <form asp-action="Delete" asp-route-id="@e.Id" method="post" onsubmit="return confirm('Delete result?');">
+                                @Html.AntiForgeryToken()
+                                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

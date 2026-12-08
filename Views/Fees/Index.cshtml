@@ -1,0 +1,52 @@
+@model List<FeePayment>
+@{ ViewData["Title"] = "Fees & Payments"; }
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div class="d-flex gap-2">
+        <a asp-action="Index" class="btn btn-sm @(string.IsNullOrEmpty(ViewBag.Status) ? "btn-dark" : "btn-outline-dark")">All</a>
+        <a asp-action="Index" asp-route-status="Paid" class="btn btn-sm @(ViewBag.Status == "Paid" ? "btn-success" : "btn-outline-success")">Paid</a>
+        <a asp-action="Index" asp-route-status="Partial" class="btn btn-sm @(ViewBag.Status == "Partial" ? "btn-warning" : "btn-outline-warning")">Partial</a>
+        <a asp-action="Index" asp-route-status="Unpaid" class="btn btn-sm @(ViewBag.Status == "Unpaid" ? "btn-danger" : "btn-outline-danger")">Unpaid</a>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+        <span class="small">Collected: <strong class="text-success">৳@(((decimal)ViewBag.TotalCollected).ToString("N0"))</strong> | Due: <strong class="text-danger">৳@(((decimal)ViewBag.TotalDue).ToString("N0"))</strong></span>
+        <a asp-action="Create" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Record Payment</a>
+    </div>
+</div>
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light"><tr><th>Student</th><th>Month</th><th>Due</th><th>Paid</th><th>Status</th><th>Date</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                @foreach (var f in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@f.Student?.FullName <small class="text-muted">(@f.Student?.RollNumber)</small></td>
+                        <td>@f.MonthYear</td>
+                        <td>৳@f.AmountDue.ToString("N0")</td>
+                        <td class="text-success fw-semibold">৳@f.AmountPaid.ToString("N0")</td>
+                        <td><span class="badge @(f.Status == "Paid" ? "bg-success" : (f.Status == "Partial" ? "bg-warning text-dark" : "bg-danger"))">@f.Status</span></td>
+                        <td>@f.PaymentDate.ToString("dd MMM yyyy")</td>
+                        <td class="text-end">
+                            @if (f.Status != "Paid")
+                            {
+                                <form asp-controller="Payments" asp-action="Checkout" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="feeId" value="@f.Id" />
+                                    <button class="btn btn-sm btn-primary">Pay online</button>
+                                </form>
+                                <form asp-action="MarkPaid" asp-route-id="@f.Id" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button class="btn btn-sm btn-outline-success">Mark Paid</button>
+                                </form>
+                            }
+                            <form asp-action="Delete" asp-route-id="@f.Id" method="post" class="d-inline" onsubmit="return confirm('Delete fee record?');">
+                                @Html.AntiForgeryToken()
+                                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

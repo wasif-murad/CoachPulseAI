@@ -1,0 +1,43 @@
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
+@{
+    ViewData["Title"] = "Login";
+}
+<div class="min-vh-100 d-flex align-items-center justify-content-center" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #0ea5e9 100%);">
+    <div class="card border-0 shadow-lg p-4" style="max-width:420px;width:100%;border-radius:16px;">
+        <div class="text-center mb-4">
+            <div class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-circle mb-2" style="width:56px;height:56px;">
+                <i class="bi bi-mortarboard-fill fs-3"></i>
+            </div>
+            <h4 class="fw-bold mb-1">CoachPulse AI</h4>
+            <p class="text-muted small mb-0">Smart Coaching Management System (PostgreSQL + AI)</p>
+        </div>
+
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger py-2 small">@ViewBag.Error</div>
+        }
+
+        <form method="post" asp-action="Login">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+            <div class="mb-3">
+                <label class="form-label small fw-semibold">Email Address</label>
+                <input type="email" name="email" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label small fw-semibold">Password</label>
+                <input type="password" name="password" class="form-control" required />
+            </div>
+            <button type="submit" class="btn btn-primary w-100 fw-semibold py-2">Sign In</button>
+        </form>
+
+        @if (Env.IsDevelopment())
+        {
+            <div class="mt-4 p-3 bg-light rounded small text-muted">
+                <div class="fw-semibold text-dark mb-1">Development demo accounts</div>
+                <div><strong>Admin:</strong> admin@coachpulse.com / admin123</div>
+                <div><strong>Staff:</strong> staff@coachpulse.com / staff123</div>
+            </div>
+        }
+    </div>
+</div>

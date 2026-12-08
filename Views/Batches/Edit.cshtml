@@ -1,0 +1,17 @@
+@model CourseBatch
+@{ ViewData["Title"] = "Edit Batch"; }
+<div class="card border-0 shadow-sm p-4" style="max-width:640px;">
+    <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Batch Name</label><input asp-for="BatchName" class="form-control" required /></div>
+            <div class="col-md-6"><label class="form-label">Subject</label><input asp-for="Subject" class="form-control" required /></div>
+            <div class="col-md-12"><label class="form-label">Class Schedule</label><input asp-for="Schedule" class="form-control" required /></div>
+            <div class="col-md-4"><label class="form-label">Monthly Fee (BDT)</label><input asp-for="MonthlyFee" type="number" class="form-control" required /></div>
+            <div class="col-md-4"><label class="form-label">Max Capacity</label><input asp-for="MaxCapacity" type="number" class="form-control" required /></div>
+            <div class="col-md-4"><label class="form-label">Teacher</label><select asp-for="TeacherId" asp-items="ViewBag.Teachers" class="form-select"><option value="">-- Select --</option></select></div>
+        </div>
+        <div class="mt-4 d-flex gap-2"><button class="btn btn-primary">Update Batch</button><a asp-action="Index" class="btn btn-outline-secondary">Cancel</a></div>
+    </form>
+</div>

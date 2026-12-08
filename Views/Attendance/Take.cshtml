@@ -1,0 +1,31 @@
+@model List<Student>
+@{ ViewData["Title"] = "Take Daily Attendance"; }
+<div class="card border-0 shadow-sm p-4" style="max-width:760px;">
+    <form method="get" class="d-flex gap-2 mb-4">
+        <select name="batchId" asp-items="ViewBag.Batches" class="form-select" onchange="this.form.submit()"></select>
+    </form>
+
+    <form asp-action="Take" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="batchId" value="@ViewBag.SelectedBatchId" />
+        <div class="mb-3" style="max-width:240px;">
+            <label class="form-label fw-semibold">Attendance Date</label>
+            <input type="date" name="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" required />
+        </div>
+
+        <table class="table table-bordered align-middle">
+            <thead class="table-light"><tr><th style="width:80px;">Present</th><th>Roll</th><th>Student Name</th></tr></thead>
+            <tbody>
+                @foreach (var s in Model)
+                {
+                    <tr>
+                        <td class="text-center"><input type="checkbox" name="presentStudentIds" value="@s.Id" class="form-check-input" checked /></td>
+                        <td>@s.RollNumber</td>
+                        <td class="fw-semibold">@s.FullName</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <div class="d-flex gap-2"><button class="btn btn-primary">Save Attendance</button><a asp-action="Index" class="btn btn-outline-secondary">Back</a></div>
+    </form>
+</div>

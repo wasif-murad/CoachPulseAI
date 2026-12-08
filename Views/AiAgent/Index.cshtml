@@ -1,0 +1,65 @@
+@model List<AiChatLog>
+@{
+    ViewData["Title"] = "AI Agent";
+}
+<div class="card border-0 shadow-sm ai-workspace">
+    <div class="card-header bg-white border-bottom p-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div><div class="fw-bold fs-5"><i class="bi bi-stars text-primary me-2"></i>CoachPulse AI</div><small class="text-muted">Answers are retrieved from your coaching database.</small></div>
+        <form asp-action="ClearHistory" method="post"><button class="btn btn-sm btn-outline-secondary" type="submit"><i class="bi bi-trash me-1"></i>Clear my history</button></form>
+    </div>
+    <div class="px-3 py-3 border-bottom bg-light d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-sm btn-outline-primary quick-prompt">Show pending fees</button>
+        <button type="button" class="btn btn-sm btn-outline-primary quick-prompt">Show absent students</button>
+        <button type="button" class="btn btn-sm btn-outline-primary quick-prompt">List batches and schedules</button>
+        <button type="button" class="btn btn-sm btn-outline-primary quick-prompt">Show top exam results</button>
+    </div>
+    <div id="aiChatBox" class="ai-chat-feed" aria-live="polite">
+        @if (Model.Count == 0) { <div class="ai-msg bot"><div class="ai-bubble bot">Ask a question about students, fees, attendance, exam results, batches, or teachers.</div></div> }
+        @foreach (var log in Model)
+        {
+            <div class="ai-msg user"><div class="ai-bubble user">@log.UserQuery</div></div>
+            <div class="ai-msg bot"><div class="ai-bubble bot"><div class="ai-formatted">@log.AiResponse</div><small class="text-muted">@log.CreatedAt.ToLocalTime().ToString("dd MMM, hh:mm tt")</small></div></div>
+        }
+    </div>
+    <div class="card-footer bg-white p-3">
+        <form id="aiMainForm" class="d-flex gap-2">
+            @Html.AntiForgeryToken()
+            <input id="aiMainInput" maxlength="300" class="form-control" placeholder="Ask a database question..." autocomplete="off" required />
+            <button id="aiMainSendBtn" class="btn btn-primary px-4" type="submit"><i class="bi bi-send-fill me-1"></i>Ask</button>
+        </form>
+        <div class="small text-muted mt-2">Maximum 300 characters. Only relevant matching records are returned.</div>
+    </div>
+</div>
+@section Scripts {
+<script>
+(() => {
+    const chat = document.getElementById('aiChatBox');
+    const form = document.getElementById('aiMainForm');
+    const input = document.getElementById('aiMainInput');
+    const send = document.getElementById('aiMainSendBtn');
+    const token = form.querySelector('input[name="__RequestVerificationToken"]').value;
+    const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const format = value => esc(value).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+    document.querySelectorAll('.ai-formatted').forEach(el => el.innerHTML = format(el.textContent));
+    chat.scrollTop = chat.scrollHeight;
+    async function ask(text) {
+        const query = text.trim();
+        if (!query || send.disabled) return;
+        chat.insertAdjacentHTML('beforeend', `<div class="ai-msg user"><div class="ai-bubble user">${esc(query)}</div></div><div class="ai-msg bot" id="ai-loading"><div class="ai-bubble bot text-muted"><span class="spinner-border spinner-border-sm me-2"></span>Searching relevant records...</div></div>`);
+        chat.scrollTop = chat.scrollHeight; input.value = ''; send.disabled = true;
+        try {
+            const response = await fetch('/AiAgent/Ask', { method:'POST', headers:{'Content-Type':'application/json','RequestVerificationToken':token}, body:JSON.stringify({query}) });
+            const data = await response.json();
+            document.getElementById('ai-loading')?.remove();
+            if (!response.ok) throw new Error(data.error || 'Unable to process this question.');
+            chat.insertAdjacentHTML('beforeend', `<div class="ai-msg bot"><div class="ai-bubble bot">${format(data.answer || 'No matching information was found.')}</div></div>`);
+        } catch (error) {
+            document.getElementById('ai-loading')?.remove();
+            chat.insertAdjacentHTML('beforeend', `<div class="ai-msg bot"><div class="ai-bubble bot text-danger">${esc(error.message || 'The service is temporarily unavailable. Please try again.')}</div></div>`);
+        } finally { send.disabled = false; input.focus(); chat.scrollTop = chat.scrollHeight; }
+    }
+    form.addEventListener('submit', e => { e.preventDefault(); ask(input.value); });
+    document.querySelectorAll('.quick-prompt').forEach(b => b.addEventListener('click', () => ask(b.textContent)));
+})();
+</script>
+}

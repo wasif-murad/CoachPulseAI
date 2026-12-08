@@ -1,0 +1,16 @@
+@model FeePayment
+@{ ViewData["Title"] = "Record Fee Payment"; }
+<div class="card border-0 shadow-sm p-4" style="max-width:600px;">
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+        <div class="row g-3">
+            <div class="col-md-12"><label class="form-label">Student</label><select asp-for="StudentId" asp-items="ViewBag.Students" class="form-select" required></select></div>
+            <div class="col-md-6"><label class="form-label">Month / Year</label><input asp-for="MonthYear" class="form-control" required /></div>
+            <div class="col-md-6"><label class="form-label">Payment Date</label><input asp-for="PaymentDate" type="date" class="form-control" /></div>
+            <div class="col-md-6"><label class="form-label">Amount Due (BDT)</label><input asp-for="AmountDue" type="number" class="form-control" required /></div>
+            <div class="col-md-6"><label class="form-label">Amount Paid (BDT)</label><input asp-for="AmountPaid" type="number" class="form-control" required /></div>
+            <div class="col-md-12"><label class="form-label">Remarks</label><input asp-for="Remarks" class="form-control" placeholder="e.g., Cash / bKash / Nagad" /></div>
+        </div>
+        <div class="mt-4 d-flex gap-2"><button class="btn btn-primary">Save Payment</button><a asp-action="Index" class="btn btn-outline-secondary">Cancel</a></div>
+    </form>
+</div>

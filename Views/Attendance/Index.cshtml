@@ -1,0 +1,28 @@
+@model List<Attendance>
+@{ ViewData["Title"] = "Attendance Logs"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <form method="get" class="d-flex gap-2">
+        <select name="batchId" asp-items="ViewBag.Batches" class="form-select form-select-sm" style="width:220px;"><option value="">All Batches</option></select>
+        <button class="btn btn-sm btn-outline-primary">Filter</button>
+    </form>
+    <a asp-action="Take" class="btn btn-primary btn-sm"><i class="bi bi-check2-square me-1"></i>Take Daily Attendance</a>
+</div>
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light"><tr><th>Date</th><th>Student</th><th>Batch</th><th>Status</th><th>Remarks</th></tr></thead>
+            <tbody>
+                @foreach (var a in Model)
+                {
+                    <tr>
+                        <td>@a.Date.ToString("dd MMM yyyy")</td>
+                        <td class="fw-semibold">@a.Student?.FullName <small class="text-muted">(@a.Student?.RollNumber)</small></td>
+                        <td>@a.CourseBatch?.BatchName</td>
+                        <td><span class="badge @(a.IsPresent ? "bg-success" : "bg-danger")">@(a.IsPresent ? "Present" : "Absent")</span></td>
+                        <td class="small text-muted">@a.Remarks</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

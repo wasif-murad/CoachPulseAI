@@ -1,0 +1,51 @@
+@model List<Student>
+@{ ViewData["Title"] = "Students Management"; }
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <form method="get" class="d-flex flex-wrap gap-2">
+        <input type="text" name="search" value="@ViewBag.Search" class="form-control form-control-sm" placeholder="Search name, roll, phone..." style="width:220px;" />
+        <select name="batchId" asp-items="ViewBag.Batches" class="form-select form-select-sm" style="width:190px;">
+            <option value="">All Batches</option>
+        </select>
+        <select name="status" class="form-select form-select-sm" style="width:130px;">
+            <option value="">All Status</option>
+            <option value="Active" selected="@(ViewBag.Status == "Active")">Active</option>
+            <option value="Inactive" selected="@(ViewBag.Status == "Inactive")">Inactive</option>
+        </select>
+        <button class="btn btn-sm btn-outline-primary"><i class="bi bi-search me-1"></i>Filter</button>
+    </form>
+    <a asp-action="Create" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Add Student</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>Roll</th><th>Name</th><th>Batch</th><th>Phone</th><th>Status</th><th class="text-end">Actions</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold text-primary">@s.RollNumber</td>
+                        <td>
+                            <div class="fw-semibold">@s.FullName</div>
+                            <small class="text-muted">@s.Email</small>
+                        </td>
+                        <td><span class="badge bg-light text-dark border">@(s.CourseBatch?.BatchName ?? "Unassigned")</span></td>
+                        <td>@s.Phone</td>
+                        <td><span class="badge @(s.Status == "Active" ? "bg-success" : "bg-secondary")">@s.Status</span></td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@s.Id" class="btn btn-sm btn-outline-info"><i class="bi bi-eye"></i></a>
+                            <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                            <form asp-action="Delete" asp-route-id="@s.Id" method="post" class="d-inline" onsubmit="return confirm('Delete this student?');">
+                                @Html.AntiForgeryToken()
+                                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
